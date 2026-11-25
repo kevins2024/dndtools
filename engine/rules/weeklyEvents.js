@@ -1,5 +1,6 @@
 // The Weekly Events tool's rolls: weekly income/expense ranges, the refugee
-// arrivals table, and the Crossing Profit System's two-week ship-cargo
+// arrivals table, shop perks and the weekly cargo find, and the Crossing
+// Profit System's two-week ship-cargo
 // cycle (a house rule — see src/data/house_rules.json for the table-facing
 // text). Extracted 2026-10-01 from src/components/WeeklyEvents.vue, where
 // the tables and the week-1/week-2 state machine lived inline.
@@ -191,6 +192,125 @@ function advanceCrossingProfit(
   }
 }
 
+// ── Perks and cargo finds ────────────────────────────────────────────────
+// Goods the week hands over besides gold. They are data in finances.json (the
+// table-facing rules are the owner's to tune); this file only rolls them.
+//
+// A COMPONENT ROW is { name, value_gp, quantity_min, quantity_max, chance }
+// (chance 0–1, default 1; quantity defaults to 1). A shop's `perks` on its
+// income line, and the `components` of a cargo find, are lists of these. The
+// result is a grant: { type, value_gp, quantity } — the same shape as a row of
+// a per-party ledger (the Gem Pouch's `contents`), so applying one is just
+// addToLedger.
+
+function rollComponentRow(row, rng = Math.random) {
+  const chance = row.chance ?? 1
+  if (chance < 1 && rng() >= chance) return null
+  const min = row.quantity_min ?? row.quantity ?? 1
+  const quantity = rollBetween(min, row.quantity_max ?? min, rng)
+  if (quantity <= 0) return null
+  return { type: row.name, value_gp: row.value_gp ?? 0, quantity }
+}
+
+function grantsValueGp(grants) {
+  return grants.reduce((sum, g) => sum + g.value_gp * g.quantity, 0)
+}
+
+// Each income line may carry `perks`: component rows its business sets aside
+// for the party that week. Returns the grants (each tagged with its source)
+// and their combined gold value.
+function rollPerks(incomeLines, rng = Math.random) {
+  const grants = []
+  for (const line of incomeLines ?? []) {
+    for (const row of line.perks ?? []) {
+      const grant = rollComponentRow(row, rng)
+      if (grant) grants.push({ ...grant, source: line.source })
+    }
+  }
+  return { grants, totalValueGp: grantsValueGp(grants) }
+}
+
+// Picks one entry of a table of { weight, ... }; a missing weight counts as 1.
+function pickWeighted(table, rng = Math.random) {
+  const weights = table.map((e) => Math.max(0, e.weight ?? 1))
+  const total = weights.reduce((s, w) => s + w, 0)
+  if (!total) return null
+  let roll = rng() * total
+  for (let i = 0; i < table.length; i++) {
+    roll -= weights[i]
+    if (roll < 0) return table[i]
+  }
+  return table[table.length - 1]
+}
+
+// The weekly cargo roll for ships on the route: 1d20, and a roll at or above
+// `threshold` (default 19, so 19–20) turns up something worth having, picked
+// from `config.table`. A table entry is
+//   { name, description?, weight?, components?: [component rows],
+//     item?: { catalog_id, name, type } }
+// A find may hold components, an item, or both. Returns
+//   { roll, found, find } — find is null unless found.
+function rollCargoFind(config, rng = Math.random) {
+  const roll = rollDie(20, rng)
+  const threshold = config?.threshold ?? 19
+  const table = config?.table ?? []
+  if (roll < threshold || !table.length)
+    return { roll, found: false, find: null }
+  const entry = pickWeighted(table, rng)
+  if (!entry) return { roll, found: false, find: null }
+  const components = (entry.components ?? [])
+    .map((row) => rollComponentRow(row, rng))
+    .filter(Boolean)
+  return {
+    roll,
+    found: true,
+    find: {
+      name: entry.name,
+      description: entry.description ?? '',
+      components,
+      item: entry.item ?? null,
+      valueGp: grantsValueGp(components),
+    },
+  }
+}
+
+// Adds grants to a ledger's `contents` rows, merging into a row with the same
+// type and value (case-insensitive on type) and appending otherwise. Returns a
+// new array; the input is not touched.
+function addToLedger(contents, grants) {
+  const rows = (contents ?? []).map((r) => ({ ...r }))
+  for (const g of grants ?? []) {
+    const row = rows.find(
+      (r) =>
+        String(r.type).toLowerCase() === String(g.type).toLowerCase() &&
+        (r.value_gp ?? 0) === (g.value_gp ?? 0)
+    )
+    if (row) row.quantity = (row.quantity || 0) + g.quantity
+    else
+      rows.push({
+        type: g.type,
+        value_gp: g.value_gp ?? 0,
+        quantity: g.quantity,
+      })
+  }
+  return rows
+}
+
+// The party_items record for a cargo find's item. Items are stored by
+// reference (catalog_id), so nothing of the library's text is copied here.
+// Consumables can't be equipped, same as the rest of the stock.
+function partyItemFor(item) {
+  return {
+    name: item.name,
+    catalog_id: item.catalog_id,
+    type: item.type,
+    equipped_by: item.type === 'consumable' ? 'disallowed' : null,
+    carried_by: 'party',
+    attuned: false,
+    notes: item.notes ?? 'Turned up in the weekly cargo.',
+  }
+}
+
 // What a week actually moves in the party purse: income minus expenses,
 // plus the Crossing Profit System's payout in the week it pays. The system
 // only pays every second week (week 1 is carried forward unpaid), so in a
@@ -229,5 +349,11 @@ module.exports = {
   rollLineItems,
   rollCrossingProfitWeek,
   advanceCrossingProfit,
+  rollComponentRow,
+  rollPerks,
+  pickWeighted,
+  rollCargoFind,
+  addToLedger,
+  partyItemFor,
   weekTotal,
 }

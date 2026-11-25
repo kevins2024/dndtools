@@ -173,6 +173,75 @@
         </template>
       </div>
 
+      <!-- ── Cargo find (ships on the route) ── -->
+      <div v-if="results.cargoFind" class="we-section">
+        <div class="we-section-title">
+          Cargo Find
+          <span class="we-section-dice">1d20, {{ cargoFindThreshold }}+</span>
+        </div>
+        <div class="we-row">
+          <span
+            class="we-d20"
+            :class="results.cargoFind.found ? 'tier-exceptional' : 'we-cps-ok'"
+            >{{ results.cargoFind.roll }}</span
+          >
+          <span v-if="results.cargoFind.found" class="we-row-name">{{
+            results.cargoFind.find.name
+          }}</span>
+          <span v-else class="we-row-name">Nothing unusual in the holds.</span>
+        </div>
+        <template v-if="results.cargoFind.found">
+          <div v-if="results.cargoFind.find.description" class="we-cps-note">
+            {{ results.cargoFind.find.description }}
+          </div>
+          <div
+            v-for="(g, i) in results.cargoFind.find.components"
+            :key="'cf' + i"
+            class="we-row"
+          >
+            <span class="we-row-name">{{ g.type }}</span>
+            <span class="we-row-range"
+              >{{ g.value_gp.toLocaleString() }} gp each</span
+            >
+            <span class="we-row-amount">×{{ g.quantity }}</span>
+          </div>
+          <div v-if="results.cargoFind.find.item" class="we-row">
+            <span class="we-row-name">{{
+              results.cargoFind.find.item.name
+            }}</span>
+            <span class="we-row-range">item</span>
+          </div>
+        </template>
+      </div>
+
+      <!-- ── Shop perks ── -->
+      <div v-if="hasPerks" class="we-section">
+        <div class="we-section-title">
+          Shop Perks
+          <span class="we-section-dice">components</span>
+        </div>
+        <div
+          v-for="(g, i) in results.perks.grants"
+          :key="'perk' + i"
+          class="we-row"
+        >
+          <span class="we-row-name">{{ g.source }} — {{ g.type }}</span>
+          <span class="we-row-range"
+            >{{ g.value_gp.toLocaleString() }} gp each</span
+          >
+          <span class="we-row-amount">×{{ g.quantity }}</span>
+        </div>
+        <div v-if="!results.perks.grants.length" class="we-no-events">
+          Nothing set aside this week.
+        </div>
+        <div v-else class="we-section-total">
+          <span>Worth about</span>
+          <span class="we-total-amount"
+            >{{ results.perks.totalValueGp.toLocaleString() }} gp</span
+          >
+        </div>
+      </div>
+
       <!-- ── Week total ── -->
       <div
         class="we-net"
@@ -208,15 +277,22 @@
           <span>Crossing Profit</span>
           <span>pays next week</span>
         </div>
+        <div v-if="goodsSummary" class="we-net-line">
+          <span>Goods (not gold)</span>
+          <span>{{ goodsSummary }}</span>
+        </div>
         <div class="we-net-actions">
           <span v-if="results.applied" class="we-cps-note"
             >Applied. The party purse now holds
-            {{ purseGold.toLocaleString() }} gp.</span
+            {{ purseGold.toLocaleString() }} gp.{{
+              goodsSummary ? ' The goods are in the party stock.' : ''
+            }}</span
           >
           <template v-else>
             <span class="we-cps-note"
               >Not yet in the party purse ({{ purseGold.toLocaleString() }} gp
-              now). Applying also marks this week as resolved.</span
+              now). Applying also files the goods above and marks this week as
+              resolved.</span
             >
             <button class="we-cps-apply-btn" @click="applyWeek">
               Apply to Party Purse
@@ -272,6 +348,8 @@ import {
   rollRefugees,
   rollLineItems,
   advanceCrossingProfit,
+  rollPerks,
+  rollCargoFind,
   weekTotal,
 } from '@/utils/weeklyEvents'
 
@@ -332,6 +410,44 @@ export default {
       return day != null ? weekEndOnOrAfter(day) : null
     },
 
+    // Shop perks are configured per income line (finances.json `perks`); the
+    // section only shows when at least one shop has any.
+    hasPerks() {
+      return (
+        !!this.results &&
+        this.weeklyIncome.some((i) => (i.perks || []).length > 0)
+      )
+    },
+
+    cargoFindThreshold() {
+      return this.finances.cargo_finds?.threshold ?? 19
+    },
+
+    // Everything this week would file besides gold, as the one list the store
+    // takes: component grants (shop perks + the cargo find's) and library items.
+    weekGoods() {
+      const r = this.results
+      if (!r) return { components: [], items: [] }
+      const find = r.cargoFind?.find
+      return {
+        components: [...r.perks.grants, ...(find?.components || [])],
+        items: find?.item ? [find.item] : [],
+      }
+    },
+
+    goodsSummary() {
+      const { components, items } = this.weekGoods
+      const parts = []
+      if (components.length) {
+        const count = components.reduce((s, g) => s + g.quantity, 0)
+        parts.push(`${count} component${count !== 1 ? 's' : ''}`)
+      }
+      if (items.length) {
+        parts.push(`${items.length} item${items.length !== 1 ? 's' : ''}`)
+      }
+      return parts.join(', ')
+    },
+
     purseGold() {
       return this.finances.party_purse?.gold ?? 0
     },
@@ -378,6 +494,9 @@ export default {
     applyWeek() {
       if (!this.results || this.results.applied) return
       this.$store.commit('ADJUST_PARTY_GOLD', this.results.week.total)
+      if (this.goodsSummary) {
+        this.$store.commit('GRANT_WEEKLY_GOODS', this.weekGoods)
+      }
       if (this.results.crossingProfit?.stage === 'awaiting') {
         this.$store.commit('SET_CROSSING_PROFIT_AWAITING', null)
       }
@@ -407,9 +526,19 @@ export default {
         ? keepCrossing || this.rollCrossingProfit()
         : null
 
+      // Perks and the cargo find hold no state until applied, so a re-roll
+      // simply rolls them again (unlike Crossing Profit, which advances a
+      // two-week cycle). The find only rolls with ships on the route.
+      const perks = rollPerks(this.weeklyIncome)
+      const cargoFind = this.crossingShips.length
+        ? rollCargoFind(this.finances.cargo_finds)
+        : null
+
       this.results = {
         income,
         expenses,
+        perks,
+        cargoFind,
         totalIncome,
         totalExpenses,
         week: weekTotal({ totalIncome, totalExpenses, crossingProfit }),

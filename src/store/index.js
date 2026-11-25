@@ -26,6 +26,12 @@ import {
   transferPoolToCharacter,
 } from '@/utils/itemTransfer'
 import { reactivationConflicts, reconcileRoster } from '@/utils/partyMembership'
+import { addToLedger, partyItemFor } from '@/utils/weeklyEvents'
+
+// The per-party ledger the Weekly Events tool files shop perks and cargo
+// finds in: a Gem Pouch-style item whose `contents` rows are
+// { type, value_gp, quantity }. Created the first time something is granted.
+const COMPONENT_LEDGER_NAME = 'Spell Components'
 
 Vue.use(Vuex)
 
@@ -70,6 +76,9 @@ export default new Vuex.Store({
     pendingRoll: null,
     game_day: Number(localStorage.getItem('game_day')) || 1,
     level_cap: null,
+    // DM setting: does a Long Rest give Heroic Inspiration to characters whose species says so (Human
+    // Resourceful)? Default on, as in the book; saved in user_prefs.
+    heroic_inspiration_from_rests: true,
     // Every subclass's data (incl. expanded_spell_list), loaded once at
     // startup — see LOAD_SUBCLASSES and spellUtils.js's bonus-spell
     // derivation, which reads this instead of a per-character copy.
@@ -572,6 +581,15 @@ export default new Vuex.Store({
       state.level_cap = cap
       dataService.patchUserPrefs({ level_cap: cap }).catch(console.warn)
     },
+    LOAD_HEROIC_INSPIRATION_FROM_RESTS(state, on) {
+      state.heroic_inspiration_from_rests = on !== false
+    },
+    SET_HEROIC_INSPIRATION_FROM_RESTS(state, on) {
+      state.heroic_inspiration_from_rests = on
+      dataService
+        .patchUserPrefs({ heroic_inspiration_from_rests: on })
+        .catch(console.warn)
+    },
     SAVE_CALENDAR_NOTE(state, note) {
       const idx = state.calendar_notes.findIndex((n) => n.id === note.id)
       if (idx !== -1) {
@@ -599,6 +617,7 @@ export default new Vuex.Store({
         ...applyLongRest(char, {
           interrupted: skipChars.includes(char.name),
           equippedItems: equippedBy(char, state.party_items),
+          heroicInspirationFromRests: state.heroic_inspiration_from_rests,
         }).patch,
       }))
       if (!state.dirtyTables.includes('characters'))
@@ -904,6 +923,56 @@ export default new Vuex.Store({
         state.dirtyTables.push('finances')
       }
     },
+    // The goods a Weekly Events week hands over besides gold (shop perks and
+    // the cargo find): `components` ({ type, value_gp, quantity } grants) go
+    // into the active party's Spell Components ledger, `items` ({ name,
+    // catalog_id, type } library items) join the party stock. Both are
+    // applied together with the week's gold, never on the roll.
+    GRANT_WEEKLY_GOODS(state, { components = [], items = [] }) {
+      const partyId = state.parties.find((p) => p.active)?.id ?? null
+      let nextNum = nextPartyItemNum(state.party_items)
+      if (components.length) {
+        const idx = state.party_items.findIndex(
+          (i) =>
+            i.name === COMPONENT_LEDGER_NAME &&
+            i.carried_by === 'party' &&
+            Array.isArray(i.contents) &&
+            (i.party_id ?? null) === partyId
+        )
+        if (idx !== -1) {
+          const ledger = state.party_items[idx]
+          state.party_items.splice(idx, 1, {
+            ...ledger,
+            contents: addToLedger(ledger.contents, components),
+          })
+        } else {
+          state.party_items.push({
+            id: `items_${nextNum++}`,
+            name: COMPONENT_LEDGER_NAME,
+            type: 'material',
+            slot: 'none',
+            effect:
+              'Spell components set aside by the Dawn Blades’ shops and ships (see the Weekly Events tool). A running per-party ledger; edit the rows when components are used, sold or broken down into Weave Dust.',
+            equipped_by: 'disallowed',
+            carried_by: 'party',
+            party_id: partyId,
+            attuned: false,
+            notes: '',
+            contents: addToLedger([], components),
+          })
+        }
+      }
+      for (const item of items) {
+        state.party_items.push({
+          ...partyItemFor(item),
+          id: `items_${nextNum++}`,
+          party_id: partyId,
+        })
+      }
+      if (!state.dirtyTables.includes('party_items')) {
+        state.dirtyTables.push('party_items')
+      }
+    },
     SET_CURRENCY(state, { key, value }) {
       if (!state.finances.party_purse) state.finances.party_purse = {}
       state.finances.party_purse[key] = Number(value) || 0
@@ -987,6 +1056,9 @@ export default new Vuex.Store({
         }
         if (prefs.level_cap != null) {
           commit('LOAD_LEVEL_CAP', prefs.level_cap)
+        }
+        if (prefs.heroic_inspiration_from_rests === false) {
+          commit('LOAD_HEROIC_INSPIRATION_FROM_RESTS', false)
         }
       } catch (e) {
         console.warn('Failed to load user_prefs', e)
