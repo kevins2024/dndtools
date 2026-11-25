@@ -118,7 +118,9 @@ export default {
       return hasHeroicInspiration(this.character)
     },
     heroicInspirationTooltip() {
-      return `Heroic Inspiration: ${HEROIC_INSPIRATION_RULE.summary}\n${
+      return `Heroic Inspiration\n${HEROIC_INSPIRATION_RULE.text.join(
+        '\n'
+      )}\n\n${
         this.hasInspiration
           ? 'You have it. Click when you spend it.'
           : 'You do not have it. Click when the DM gives it to you.'

@@ -231,7 +231,12 @@ export default {
     heroicInspirationRule() {
       return HEROIC_INSPIRATION_RULE
     },
-    ...mapState(['parties', 'characters', 'party_items']),
+    ...mapState([
+      'parties',
+      'characters',
+      'party_items',
+      'heroic_inspiration_from_rests',
+    ]),
 
     inactiveParties() {
       return this.parties.filter((p) => !p.active && !p.inactive)
@@ -338,7 +343,9 @@ export default {
 
     longGains(char) {
       const { hpMissing, features, spellSlotsSpent, hours, heroicInspiration } =
-        longRestPreview(char, this.equippedFor(char))
+        longRestPreview(char, this.equippedFor(char), {
+          heroicInspirationFromRests: this.heroic_inspiration_from_rests,
+        })
       const items = []
       if (hpMissing > 0) items.push(`HP +${hpMissing}`)
       // what a rest gives besides recovery, and a rest shorter than 8 hours (an Elf's Trance: 4)

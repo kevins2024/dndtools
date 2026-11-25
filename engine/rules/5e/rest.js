@@ -192,7 +192,11 @@ function shortRestPreview(character) {
   return { features, pactSlotsSpent }
 }
 
-function longRestPreview(character, equippedItems = []) {
+function longRestPreview(
+  character,
+  equippedItems = [],
+  { heroicInspirationFromRests = true } = {}
+) {
   const features = (character.features ?? [])
     .filter(
       (f) =>
@@ -212,7 +216,10 @@ function longRestPreview(character, equippedItems = []) {
     // 8 hours; an Elf's Trance finishes a Long Rest in 4
     hours: longRestHours(character),
     // what the rest gives besides recovery (Human Resourceful: Heroic Inspiration)
-    heroicInspiration: gainsHeroicInspiration(character),
+    heroicInspiration: gainsHeroicInspiration(
+      character,
+      heroicInspirationFromRests
+    ),
   }
 }
 
@@ -221,8 +228,11 @@ function longRestHours(character) {
 }
 
 // A rest gives Heroic Inspiration unless the character already has it (never more than one)
-function gainsHeroicInspiration(character) {
+// `fromRests` is the campaign's switch for rest-granted Heroic Inspiration (DM settings; default on, as in
+// the book). Off, no rest gives it; the DM can still award it by hand.
+function gainsHeroicInspiration(character, fromRests = true) {
   return (
+    fromRests &&
     !hasHeroicInspiration(character) &&
     (character.features ?? []).some(
       (f) => effectiveGrants(f).on_long_rest?.heroic_inspiration
@@ -316,7 +326,11 @@ function applyInterruptedRest(character) {
 // get the rest (see applyInterruptedRest).
 function applyLongRest(
   character,
-  { interrupted = false, equippedItems = [] } = {}
+  {
+    interrupted = false,
+    equippedItems = [],
+    heroicInspirationFromRests = true,
+  } = {}
 ) {
   if (interrupted) return applyInterruptedRest(character)
 
@@ -324,7 +338,8 @@ function applyLongRest(
   if (character.active_effects?.length) patch.active_effects = []
   // objects that last hours (a Rock Gnome's clockwork devices: 8 hours) are gone after the rest
   if (character.created_objects?.length) patch.created_objects = []
-  if (gainsHeroicInspiration(character)) patch.heroic_inspiration = true
+  if (gainsHeroicInspiration(character, heroicInspirationFromRests))
+    patch.heroic_inspiration = true
   if (character.spell_slots) {
     const slots = {}
     for (const [level, slot] of Object.entries(character.spell_slots)) {

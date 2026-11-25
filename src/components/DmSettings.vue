@@ -33,6 +33,28 @@
         </button>
       </div>
     </section>
+
+    <section class="setting-block">
+      <h3 class="setting-title">Heroic Inspiration from Rests</h3>
+      <p class="setting-help">
+        In the 2024 rules a Human's Resourceful trait gives them Heroic
+        Inspiration (a free reroll of any die) after every Long Rest. Turn this
+        off if that is too generous for your table: no Long Rest will give
+        Heroic Inspiration then. You can still award it by hand (the star on a
+        character's sheet), and a character who already has it keeps it.
+      </p>
+      <div class="setting-row">
+        <input
+          id="hi-rests-toggle"
+          type="checkbox"
+          :checked="heroic_inspiration_from_rests"
+          @change="SET_HEROIC_INSPIRATION_FROM_RESTS($event.target.checked)"
+        />
+        <label for="hi-rests-toggle"
+          >Long Rests give Heroic Inspiration (Human Resourceful)</label
+        >
+      </div>
+    </section>
   </div>
 </template>
 
@@ -43,11 +65,11 @@ export default {
   name: 'DmSettings',
 
   computed: {
-    ...mapState(['level_cap']),
+    ...mapState(['level_cap', 'heroic_inspiration_from_rests']),
   },
 
   methods: {
-    ...mapMutations(['SET_LEVEL_CAP']),
+    ...mapMutations(['SET_LEVEL_CAP', 'SET_HEROIC_INSPIRATION_FROM_RESTS']),
     onCapChange(event) {
       const raw = event.target.value
       const value = raw === '' ? null : Math.max(1, Math.min(20, Number(raw)))

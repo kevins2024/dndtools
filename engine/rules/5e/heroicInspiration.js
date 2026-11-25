@@ -12,10 +12,10 @@ const RULE = {
   name: 'Heroic Inspiration',
   source: "Player's Handbook (2024), Playing the Game",
   summary:
-    'Spend it to reroll any die right after rolling it, and use the new roll. You can only have one.',
+    'Spend it to reroll any die right after rolling it, and use the new roll. You get it when the DM awards it (typically for something heroic, in character or entertaining) or a rule gives it to you (a Human starts each day with it). You can only have one: gaining it while you have it loses it, unless you give it to a player character who lacks it.',
   text: [
     'Sometimes the DM or a rule gives you Heroic Inspiration. If you have it, you can expend it to reroll any die immediately after rolling it, and you must use the new roll.',
-    'You can never have more than one instance of Heroic Inspiration. If something gives you Heroic Inspiration and you already have it, you can give it to a player character in your group who lacks it.',
+    'You can never have more than one instance of Heroic Inspiration. If something gives you Heroic Inspiration and you already have it, you can give it to a player character in your group who lacks it; otherwise it is lost.',
     'Your DM can give you Heroic Inspiration, typically when you do something particularly heroic, in character, or entertaining. Other rules can give it to you too: Human characters start each day with Heroic Inspiration.',
   ],
 }

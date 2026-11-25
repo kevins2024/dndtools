@@ -116,6 +116,31 @@ test('Human Resourceful: a Long Rest gives Heroic Inspiration; nobody else gets 
   )
 })
 
+test('DM setting: with rest-granted Heroic Inspiration off, a Long Rest gives none (and the default is on)', () => {
+  const human = {
+    hp_max: 10,
+    hp_current: 4,
+    features: [{ name: 'Resourceful', id: 'pub24_species_human-resourceful' }],
+  }
+  const off = { heroicInspirationFromRests: false }
+  assert.equal(
+    rest.applyLongRest(human, off).patch.heroic_inspiration,
+    undefined
+  )
+  assert.equal(rest.longRestPreview(human, [], off).heroicInspiration, false)
+  // the rest still does everything else
+  assert.equal(rest.applyLongRest(human, off).patch.hp_current, 10)
+  // a character who already has it keeps it either way
+  const had = { ...human, heroic_inspiration: true }
+  assert.equal(rest.applyLongRest(had, off).patch.heroic_inspiration, undefined)
+  // on is the default and the explicit value
+  assert.equal(
+    rest.applyLongRest(human, { heroicInspirationFromRests: true }).patch
+      .heroic_inspiration,
+    true
+  )
+})
+
 test('Elf Trance: no sleep, magic cannot put you to sleep, a Long Rest takes 4 hours', () => {
   const elf = build(
     'Elf',
