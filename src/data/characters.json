@@ -12085,6 +12085,16 @@
         "prepared": true,
         "featureGranted": true,
         "_source": "Circle of the Moon"
+      },
+      {
+        "name": "Polymorph",
+        "level": 4,
+        "prepared": true
+      },
+      {
+        "name": "Commune with Nature",
+        "level": 5,
+        "prepared": true
       }
     ],
     "spell_slots": {

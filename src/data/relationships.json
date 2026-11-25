@@ -17,7 +17,7 @@
     ],
     "type": null,
     "notes": "Different backgrounds mean different ideas on relationships. Denna has warmed up to the idea of sexual connections being natural. Vaz and many others grew up that way, no restrictions, no expectations. Vaz trusts her implicitly.",
-    "strength": 9
+    "strength": 10
   },
   {
     "id": "rel_2",
@@ -57,7 +57,7 @@
     ],
     "type": null,
     "notes": "Watches him work with genuine fascination. She watches him work with genuine fascination.",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_6",
@@ -87,7 +87,7 @@
     ],
     "type": null,
     "notes": "Never really discussed anything about romance or relationship, it just happened. Like magic. Magical commonality and complementary personalities, it just fell into place.",
-    "strength": 0
+    "strength": 2
   },
   {
     "id": "rel_9",
@@ -428,7 +428,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_43",
@@ -438,7 +438,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_44",
@@ -448,7 +448,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_45",
@@ -458,7 +458,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_46",
@@ -468,7 +468,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_47",
@@ -478,7 +478,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_48",
@@ -488,7 +488,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_49",
@@ -498,7 +498,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_50",
@@ -508,7 +508,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_51",
@@ -518,7 +518,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 3
+    "strength": 5
   },
   {
     "id": "rel_52",
@@ -948,7 +948,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 10
+    "strength": 11
   },
   {
     "id": "rel_95",
@@ -988,7 +988,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 11
+    "strength": 12
   },
   {
     "id": "rel_99",
@@ -1078,7 +1078,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 10
+    "strength": 11
   },
   {
     "id": "rel_108",
@@ -1088,7 +1088,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 8
+    "strength": 9
   },
   {
     "id": "rel_109",
@@ -1118,7 +1118,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 9
+    "strength": 10
   },
   {
     "id": "rel_112",
@@ -1128,7 +1128,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 7
+    "strength": 8
   },
   {
     "id": "rel_113",
@@ -1138,7 +1138,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 7
+    "strength": 8
   },
   {
     "id": "rel_114",
@@ -1188,7 +1188,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 7
+    "strength": 8
   },
   {
     "id": "rel_119",
@@ -1198,7 +1198,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 7
+    "strength": 8
   },
   {
     "id": "rel_120",
@@ -1208,7 +1208,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 7
+    "strength": 8
   },
   {
     "id": "rel_121",
@@ -1218,7 +1218,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 5
+    "strength": 6
   },
   {
     "id": "rel_122",
@@ -1228,7 +1228,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 5
+    "strength": 6
   },
   {
     "id": "rel_123",
@@ -1238,7 +1238,7 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 5
+    "strength": 6
   },
   {
     "id": "rel_124",
@@ -1248,6 +1248,246 @@
     ],
     "type": null,
     "notes": "",
-    "strength": 5
+    "strength": 6
+  },
+  {
+    "id": "rel_125",
+    "people": [
+      "kerra",
+      "therynv'l"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_126",
+    "people": [
+      "kerra",
+      "pirra"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_127",
+    "people": [
+      "kerra",
+      "lyria"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_128",
+    "people": [
+      "kerra",
+      "lenn"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_129",
+    "people": [
+      "jaygar",
+      "therynv'l"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_130",
+    "people": [
+      "jaygar",
+      "pirra"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_131",
+    "people": [
+      "jaygar",
+      "lyria"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_132",
+    "people": [
+      "jaygar",
+      "lenn"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_133",
+    "people": [
+      "therynv'l",
+      "pirra"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_134",
+    "people": [
+      "therynv'l",
+      "lenn"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_135",
+    "people": [
+      "therynv'l",
+      "rhuna"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_136",
+    "people": [
+      "therynv'l",
+      "revven"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_137",
+    "people": [
+      "therynv'l",
+      "elucyne"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_138",
+    "people": [
+      "pirra",
+      "lyria"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_139",
+    "people": [
+      "pirra",
+      "lenn"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_140",
+    "people": [
+      "pirra",
+      "rhuna"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_141",
+    "people": [
+      "pirra",
+      "revven"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_142",
+    "people": [
+      "pirra",
+      "elucyne"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_143",
+    "people": [
+      "lyria",
+      "rhuna"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_144",
+    "people": [
+      "lyria",
+      "revven"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_145",
+    "people": [
+      "lyria",
+      "elucyne"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_146",
+    "people": [
+      "lenn",
+      "rhuna"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_147",
+    "people": [
+      "lenn",
+      "revven"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
+  },
+  {
+    "id": "rel_148",
+    "people": [
+      "lenn",
+      "elucyne"
+    ],
+    "type": null,
+    "notes": "",
+    "strength": 2
   }
 ]

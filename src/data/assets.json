@@ -451,5 +451,18 @@
     "notes": "Crewed by Hei'ugar sailors who have proven loyal and capable under pressure. Larger cargo capacity than average. Added 2026-09-03, joining Gilt Blades and Argent Sunrise running the Yetgrese-Kaemahz crossing until the party decides to stop it — see the Crossing Profit System house rule.",
     "crew": [],
     "type": "ship"
+  },
+  {
+    "id": "assets_31",
+    "name": "Calven's Retort and Rule",
+    "type": "business",
+    "subtype": "scientific_supplies",
+    "location": "Argentveil",
+    "district": "Academic Quarter, behind the transmutation spire cluster",
+    "status": "operational",
+    "manager": "Carrowen Stillmere",
+    "ownership": "Dawn Blades, purchased as a going concern from Tiersen (previous owner)",
+    "acquisition_cost": 9750,
+    "notes": "Legitimate research-supply shop with a real academic clientele — measuring instruments, graduated glassware, mineral samples, lens sets, reference texts on natural philosophy and elemental theory. Bought with stock, premises and customer base. Income is on the weekly report (see finances.json). Tiersen has left Argentveil without a forwarding address and nobody knows where he went. Run day to day by manager Carrowen Stillmere (hired day 96) with Sabrek at the counter and Gostavik in the back room — both kept on Tiersen's old terms (day 95); see their NPC records. Goal: grow it into a more profitable shop over time; the starting figure is only what it cleared under Tiersen."
   }
 ]

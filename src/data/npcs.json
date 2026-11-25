@@ -2024,5 +2024,50 @@
     "personality_traits": "",
     "personality_quirks": "",
     "id": "npcs_151"
+  },
+  {
+    "name": "Sabrek",
+    "location": "Calven's Retort and Rule, Argentveil",
+    "faction": "Dawn Blades",
+    "role": "Counter clerk and till keeper at Calven's",
+    "appearance": "Human woman in her early twenties. Small and neat, hair pinned flat. Eyes were puffy from crying on the night she was met.",
+    "notes": "Has worked the counter at Calven's for about three years under Tiersen. Was told by the former manager that the buyers would clear the shop and that a till shortage would be laid at her door. Produced a letter of engagement sealed by Tiersen. Retained by the Dawn Blades on Tiersen's old terms, with a signed paper, on day 95.",
+    "status": [
+      "ally",
+      "employed"
+    ],
+    "personality_traits": "Composed and careful. Looks out for her own interests and says so plainly. Reads every line of a paper before signing.",
+    "personality_quirks": "Kept her own private tally of the till every night since the autumn. Asks for things in writing.",
+    "id": "npcs_152"
+  },
+  {
+    "name": "Gostavik",
+    "location": "Calven's Retort and Rule, Argentveil",
+    "faction": "Dawn Blades",
+    "role": "Back-room grinder, weigher and sealer at Calven's",
+    "appearance": "Broad, middle-aged human man, thick through the shoulders, in an older coat. Nails and palm creases are stained rust and green from ore dust.",
+    "notes": "Has worked the back room at Calven's for years under Tiersen, on a handshake and with no written paper. Holds a key to the grinding room, which did not fit the new locks. Retained by the Dawn Blades on Tiersen's old terms, with the back room left as he keeps it, on day 95.",
+    "status": [
+      "ally",
+      "employed"
+    ],
+    "personality_traits": "Gruff and plain-spoken. Takes pride in his work. Speaks to owners as he would to anyone.",
+    "personality_quirks": "Says little but approves out loud when something is done properly. Signs with a mark first and then writes his name.",
+    "id": "npcs_153"
+  },
+  {
+    "name": "Carrowen Stillmere",
+    "location": "Calven's Retort and Rule, Argentveil",
+    "faction": "Dawn Blades",
+    "role": "Manager of Calven's",
+    "appearance": "Tall human woman in a plain quartermaster's tunic, hair kept back. Thumb stained from ink.",
+    "notes": "Was quartermaster for six years to a wizard's household up the coast road, which was dissolved in the spring when the wizard retired. Applied for the manager's post on day 96. In under ninety seconds she identified the change of handwriting, the downward rounding of the till totals and a lapsed pledge entry in the ledger's last two pages. Hired as manager on day 96 after Sabrek and Gostavik agreed.",
+    "status": [
+      "ally",
+      "employed"
+    ],
+    "personality_traits": "Precise and formal. Answers without hesitation. Reads a ledger before she says anything about a business.",
+    "personality_quirks": "Stands with her hands behind her back when speaking to an employer. Dates every packet and label and rotates stock oldest first.",
+    "id": "npcs_154"
   }
 ]

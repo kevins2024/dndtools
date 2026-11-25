@@ -522,9 +522,9 @@
         "type": "shop",
         "subtype": "scientific_supplies",
         "district": "Academic Quarter, behind the transmutation spire cluster",
-        "status": "operational",
+        "status": "operational, owned by the Dawn Blades",
         "description": "Narrow shopfront shaded most of the day by the spire to its west. Shelves of measuring instruments, graduated glassware, mineral samples in labeled jars, lens sets, reference texts on natural philosophy and elemental theory. The kind of shop that exists because serious researchers need materials that don't fit an apothecary or a magical supplier. Smells of cedar and reagents.",
-        "notes": "Owner Tiersen departed for Torwald Day 92-93. Shop's future ownership undetermined — genuinely useful business with real academic clientele, not purely a front. Worth revisiting if Dawn Blades want a legitimate research supply foothold in Argentveil."
+        "notes": "Former owner Tiersen departed for Torwald Day 92-93 and has not been heard from since — no forwarding address, nobody knows where he went. The Dawn Blades bought the shop from him (see the asset \"Calven's Retort and Rule\" in assets.json, and its weekly income line in finances.json). Genuinely useful business with real academic clientele, not purely a front."
       },
       {
         "name": "The Coppervein Bathhouse",
