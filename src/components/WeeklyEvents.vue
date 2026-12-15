@@ -191,6 +191,15 @@
           <span v-else class="we-row-name">Nothing unusual in the holds.</span>
         </div>
         <template v-if="results.cargoFind.found">
+          <div v-if="results.cargoFind.find.great" class="we-row">
+            <span class="we-d20 tier-remarkable">{{
+              results.cargoFind.find.rarityRoll
+            }}</span>
+            <span class="we-row-name"
+              >Great find: the second d20 sets the rarity —
+              {{ results.cargoFind.find.rarity }}</span
+            >
+          </div>
           <div v-if="results.cargoFind.find.description" class="we-cps-note">
             {{ results.cargoFind.find.description }}
           </div>
@@ -359,7 +368,20 @@ export default {
   data() {
     return {
       results: null,
+      // The item library as a slim list, for the great cargo find (a 20).
+      // Loaded in the background when the tool opens; stays empty (and a 20
+      // falls back to the cargo table) if the library chunk can't be fetched.
+      itemPoolPromise: null,
     }
+  },
+
+  created() {
+    this.itemPoolPromise = import('@/utils/itemPool')
+      .then((m) => m.itemPool())
+      .catch((e) => {
+        console.warn('Item library not loaded; cargo finds use the table', e)
+        return []
+      })
   },
 
   computed: {
@@ -506,7 +528,10 @@ export default {
       this.results.applied = true
     },
 
-    rollWeek() {
+    async rollWeek() {
+      // Waits for the item library before anything is rolled or stored, so
+      // that nothing is half-done if a second click arrives meanwhile.
+      const itemPool = await this.itemPoolPromise
       const { items: income, total: totalIncome } = rollLineItems(
         this.weeklyIncome
       )
@@ -531,7 +556,7 @@ export default {
       // two-week cycle). The find only rolls with ships on the route.
       const perks = rollPerks(this.weeklyIncome)
       const cargoFind = this.crossingShips.length
-        ? rollCargoFind(this.finances.cargo_finds)
+        ? rollCargoFind(this.finances.cargo_finds, Math.random, itemPool)
         : null
 
       this.results = {

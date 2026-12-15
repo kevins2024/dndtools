@@ -13,6 +13,9 @@ const {
   rollPerks,
   pickWeighted,
   rollCargoFind,
+  rollGreatFind,
+  itemTypeFor,
+  DEFAULT_RARITY_BY_ROLL,
   addToLedger,
   partyItemFor,
 } = require('../rules/weeklyEvents')
@@ -425,5 +428,164 @@ test('finances.json: every perk row and cargo find is well formed and every item
       if (lib.category === 'potion')
         assert.strictEqual(entry.item.type, 'consumable', `${entry.name}: type`)
     }
+  }
+})
+
+// ── The great find: a 20 rerolls for rarity and draws from the library ─────
+
+const POOL = [
+  { id: 'r1', name: 'Rare One', category: 'ring', rarity: 'rare' },
+  { id: 'r2', name: 'Rare Two', category: 'weapon', rarity: 'rare' },
+  {
+    id: 'v1',
+    name: 'Very Rare One',
+    category: 'wondrous item',
+    rarity: 'very rare',
+    requires_attunement: true,
+    source: "Dungeon Master's Guide",
+  },
+  { id: 'v2', name: 'Very Rare Two', category: 'armor', rarity: 'very rare' },
+  { id: 'l1', name: 'Legendary One', category: 'staff', rarity: 'legendary' },
+  {
+    id: 'x1',
+    name: 'Banned Legend',
+    category: 'wondrous item',
+    rarity: 'legendary',
+  },
+  { id: 'u1', name: 'Uncommon', category: 'potion', rarity: 'uncommon' },
+]
+const GREAT = { from_roll: 20, exclude_ids: ['x1'] }
+const TABLE = [
+  { name: 'Pearls', item: { catalog_id: 'a', name: 'A', type: 'wondrous' } },
+]
+
+test('rollGreatFind: the second d20 sets the rarity, a high roll is a legendary', () => {
+  const rarityFor = (d20) =>
+    rollGreatFind(GREAT, POOL, seq(face(20, d20)(), 0)).rarity
+  assert.strictEqual(rarityFor(1), 'rare')
+  assert.strictEqual(rarityFor(4), 'rare')
+  assert.strictEqual(rarityFor(5), 'very rare')
+  assert.strictEqual(rarityFor(14), 'very rare')
+  assert.strictEqual(rarityFor(15), 'legendary')
+  assert.strictEqual(rarityFor(20), 'legendary')
+  assert.strictEqual(DEFAULT_RARITY_BY_ROLL.at(-1).max, 20)
+})
+
+test('rollGreatFind: draws within the rarity, files the item by id, never a banned one', () => {
+  const first = rollGreatFind(GREAT, POOL, seq(face(20, 10)(), 0))
+  assert.strictEqual(first.item.catalog_id, 'v1')
+  assert.strictEqual(first.item.type, 'wondrous')
+  assert.strictEqual(first.great, true)
+  assert.strictEqual(first.rarityRoll, 10)
+  assert.match(
+    first.description,
+    /Very rare, requires attunement — Dungeon Master/
+  )
+  const last = rollGreatFind(GREAT, POOL, seq(face(20, 10)(), 0.999999))
+  assert.strictEqual(last.item.catalog_id, 'v2')
+  assert.strictEqual(last.item.type, 'armor')
+  // legendary: x1 is excluded, so the only candidate is l1 whatever the draw
+  for (const draw of [0, 0.5, 0.999999]) {
+    assert.strictEqual(
+      rollGreatFind(GREAT, POOL, seq(face(20, 20)(), draw)).item.catalog_id,
+      'l1'
+    )
+  }
+  // a rarity with nothing left to draw gives nothing
+  assert.strictEqual(
+    rollGreatFind({ exclude_ids: ['l1', 'x1'] }, POOL, seq(face(20, 20)(), 0)),
+    null
+  )
+  assert.strictEqual(
+    rollGreatFind(GREAT, [], () => 0.5),
+    null
+  )
+})
+
+test('rollCargoFind: a 19 uses the table, a 20 is a great find from the library', () => {
+  const config = { threshold: 19, table: TABLE, great_find: GREAT }
+  const nineteen = rollCargoFind(config, seq(0.9, 0), POOL)
+  assert.strictEqual(nineteen.roll, 19)
+  assert.strictEqual(nineteen.find.great, undefined)
+  assert.strictEqual(nineteen.find.name, 'Pearls')
+
+  // d20 = 20, rarity d20 = 10 (very rare), draw = 0 (first very rare)
+  const twenty = rollCargoFind(config, seq(0.99, face(20, 10)(), 0), POOL)
+  assert.strictEqual(twenty.roll, 20)
+  assert.strictEqual(twenty.found, true)
+  assert.strictEqual(twenty.find.great, true)
+  assert.strictEqual(twenty.find.rarity, 'very rare')
+  assert.strictEqual(twenty.find.item.catalog_id, 'v1')
+  assert.deepStrictEqual(twenty.find.components, [])
+
+  // another high roll for the rarity: legendary
+  const legend = rollCargoFind(config, seq(0.99, 0.99, 0), POOL)
+  assert.strictEqual(legend.find.rarity, 'legendary')
+  assert.strictEqual(legend.find.item.catalog_id, 'l1')
+})
+
+test('rollCargoFind: a 20 falls back to the table without a library, a config or a candidate', () => {
+  const config = { table: TABLE, great_find: GREAT }
+  // no pool passed (the library chunk did not load)
+  const noPool = rollCargoFind(config, seq(0.99, 0), [])
+  assert.strictEqual(noPool.find.name, 'Pearls')
+  assert.strictEqual(noPool.find.great, undefined)
+  // no great_find configured: the 20 is an ordinary table find
+  assert.strictEqual(
+    rollCargoFind({ table: TABLE }, seq(0.99, 0), POOL).find.name,
+    'Pearls'
+  )
+  // every candidate of the rolled rarity excluded: table
+  const empty = rollCargoFind(
+    { table: TABLE, great_find: { exclude_ids: ['l1', 'x1'] } },
+    seq(0.99, 0.99, 0),
+    POOL
+  )
+  assert.strictEqual(empty.find.name, 'Pearls')
+  // a great find below the roll threshold never happens
+  assert.strictEqual(
+    rollCargoFind({ table: TABLE, great_find: GREAT }, face(20, 18), POOL)
+      .found,
+    false
+  )
+})
+
+test('itemTypeFor: library categories to the types the party stock uses', () => {
+  assert.strictEqual(itemTypeFor('potion'), 'consumable')
+  assert.strictEqual(itemTypeFor('scroll'), 'consumable')
+  assert.strictEqual(itemTypeFor('weapon'), 'weapon')
+  assert.strictEqual(itemTypeFor('armor'), 'armor')
+  assert.strictEqual(itemTypeFor('shield'), 'armor')
+  assert.strictEqual(itemTypeFor('ring'), 'ring')
+  assert.strictEqual(itemTypeFor('wondrous item'), 'wondrous')
+  assert.strictEqual(itemTypeFor('staff'), 'wondrous')
+})
+
+// The real configuration against the real library: every rarity the d20 can
+// pick has something to draw, the banned ids are real items, and a drawn item
+// resolves in the library it will be filed against.
+test('finances.json great_find: every rarity has candidates and the exclusions are real items', () => {
+  const { lookup, listItemCatalog } = require('../rules/5e/itemCatalog')
+  const great = require('../../src/data/finances.json').cargo_finds.great_find
+  const pool = listItemCatalog().filter((i) => i.library === 'official')
+  assert.ok(great.from_roll >= 2 && great.from_roll <= 20)
+  assert.strictEqual(great.rarity_by_roll.at(-1).max, 20)
+  for (const id of great.exclude_ids)
+    assert.ok(lookup.entry(id), `excluded id "${id}" is not in the library`)
+  for (const { rarity } of great.rarity_by_roll) {
+    const candidates = pool.filter(
+      (i) => i.rarity === rarity && !great.exclude_ids.includes(i.id)
+    )
+    assert.ok(
+      candidates.length > 20,
+      `${rarity}: ${candidates.length} candidates`
+    )
+  }
+  // draw one of every rarity with a real pool: it files as a real library item
+  for (const d20 of [1, 10, 20]) {
+    const find = rollGreatFind(great, pool, seq(face(20, d20)(), 0.5))
+    assert.ok(find, `rarity roll ${d20}`)
+    assert.ok(lookup.entry(find.item.catalog_id))
+    assert.ok(!great.exclude_ids.includes(find.item.catalog_id))
   }
 })

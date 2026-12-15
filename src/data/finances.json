@@ -209,7 +209,7 @@
   ],
   "cargo_finds": {
     "threshold": 19,
-    "notes": "Weekly cargo roll for ships on the Crossing Profit route: 1d20, and a roll of `threshold` or higher turns up something from `table`, picked by `weight`. An entry may hold `components` (component rows, added to the party's Spell Components ledger) and/or an `item` (a library item, added to the party stock). Both are granted when the week is applied, not when it is rolled.",
+    "notes": "Weekly cargo roll for ships on the Crossing Profit route: 1d20, and a roll of `threshold` or higher turns up something from `table`, picked by `weight` (a 20 is a great find, see `great_find`). An entry may hold `components` (component rows, added to the party's Spell Components ledger) and/or an `item` (a library item, added to the party stock). Both are granted when the week is applied, not when it is rolled.",
     "table": [
       {
         "name": "Crate of diamond dust",
@@ -353,6 +353,34 @@
           "type": "wondrous"
         }
       }
-    ]
+    ],
+    "great_find": {
+      "from_roll": 20,
+      "rarity_by_roll": [
+        {
+          "max": 4,
+          "rarity": "rare"
+        },
+        {
+          "max": 14,
+          "rarity": "very rare"
+        },
+        {
+          "max": 20,
+          "rarity": "legendary"
+        }
+      ],
+      "exclude_ids": [
+        "deck-of-many-things",
+        "deck-of-many-more-things",
+        "deck-of-several-things",
+        "sphere-of-annihilation",
+        "well-of-many-worlds",
+        "cubic-gate",
+        "black-crystal-tablet",
+        "talisman-of-ultimate-evil"
+      ],
+      "notes": "A roll of `from_roll` or higher on the cargo d20 skips the table: the d20 is rolled again for the item's rarity (first `rarity_by_roll` entry whose max is >= the roll, so a second high roll is a legendary) and the item is drawn at random from the official item library at that rarity. `exclude_ids` are items too campaign-warping to turn up in a hold. Rare 20%, very rare 50%, legendary 30% of great finds; a 20 is 1 in 20 weeks, so a legendary is about 1 in 67 weeks."
+    }
   }
 }

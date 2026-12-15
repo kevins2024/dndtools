@@ -250,12 +250,70 @@ function pickWeighted(table, rng = Math.random) {
 //     item?: { catalog_id, name, type } }
 // A find may hold components, an item, or both. Returns
 //   { roll, found, find } — find is null unless found.
-function rollCargoFind(config, rng = Math.random) {
+//
+// A GREAT FIND: a roll at or above `config.great_find.from_roll` (default 20)
+// does not use the table. The d20 is rolled again for the item's rarity
+// (`rarity_by_roll`: the first tier whose `max` is >= the roll, so a second
+// high roll is a legendary) and the item is drawn at random from `pool`, the
+// item library as [{ id, name, category, rarity, ... }], minus
+// `great_find.exclude_ids`. With no pool (the library did not load) or no
+// candidate of that rarity, it falls back to the table.
+const DEFAULT_RARITY_BY_ROLL = [
+  { max: 4, rarity: 'rare' },
+  { max: 14, rarity: 'very rare' },
+  { max: 20, rarity: 'legendary' },
+]
+
+// The party_items `type` for a library item's category. Staves, wands and rods
+// are filed as wondrous: their own mechanics (a staff as a weapon) are set when
+// someone takes them, not guessed here.
+function itemTypeFor(category) {
+  if (category === 'potion' || category === 'scroll') return 'consumable'
+  if (category === 'weapon') return 'weapon'
+  if (category === 'armor' || category === 'shield') return 'armor'
+  if (category === 'ring') return 'ring'
+  return 'wondrous'
+}
+
+function rollGreatFind(great, pool, rng = Math.random) {
+  const rarityRoll = rollDie(20, rng)
+  const tiers = great?.rarity_by_roll ?? DEFAULT_RARITY_BY_ROLL
+  const rarity = (tiers.find((t) => rarityRoll <= t.max) ?? tiers.at(-1)).rarity
+  const excluded = new Set(great?.exclude_ids ?? [])
+  const candidates = (pool ?? []).filter(
+    (i) => i.rarity === rarity && !excluded.has(i.id)
+  )
+  if (!candidates.length) return null
+  const item = candidates[Math.floor(rng() * candidates.length)]
+  return {
+    name: item.name,
+    description: `${rarity[0].toUpperCase()}${rarity.slice(1)}${
+      item.requires_attunement ? ', requires attunement' : ''
+    }${item.source ? ` — ${item.source}` : ''}.`,
+    components: [],
+    item: {
+      catalog_id: item.id,
+      name: item.name,
+      type: itemTypeFor(item.category),
+    },
+    valueGp: 0,
+    great: true,
+    rarity,
+    rarityRoll,
+  }
+}
+
+function rollCargoFind(config, rng = Math.random, pool = []) {
   const roll = rollDie(20, rng)
   const threshold = config?.threshold ?? 19
   const table = config?.table ?? []
-  if (roll < threshold || !table.length)
-    return { roll, found: false, find: null }
+  if (roll < threshold) return { roll, found: false, find: null }
+  const great = config?.great_find
+  if (great && pool.length && roll >= (great.from_roll ?? 20)) {
+    const find = rollGreatFind(great, pool, rng)
+    if (find) return { roll, found: true, find }
+  }
+  if (!table.length) return { roll, found: false, find: null }
   const entry = pickWeighted(table, rng)
   if (!entry) return { roll, found: false, find: null }
   const components = (entry.components ?? [])
@@ -353,6 +411,9 @@ module.exports = {
   rollPerks,
   pickWeighted,
   rollCargoFind,
+  rollGreatFind,
+  itemTypeFor,
+  DEFAULT_RARITY_BY_ROLL,
   addToLedger,
   partyItemFor,
   weekTotal,
