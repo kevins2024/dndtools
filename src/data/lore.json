@@ -487,5 +487,20 @@
     "detail": "A bargain-tie is a pair of wards marked with Caelirune's arched gate (see the religion Caelirune), sold in markets. Each half is held by one party to a bargain.",
     "date": "Ongoing",
     "source_session": "Days 97-101, Year 468"
+  },
+  {
+    "id": "gurlands-climb-001",
+    "title": "Gurland's Climb",
+    "type": "sport",
+    "location_tags": [
+      "argentveil"
+    ],
+    "entity_tags": [
+      "gurland_hannerbeak"
+    ],
+    "status": "originated in Argentveil; whether it has spread is undecided",
+    "summary": "A seven-a-side contact team sport from Argentveil, played with a leather ball and ash staves, scored by climbing a stone cairn. It began as a celebration of the anniversary of a battle decades ago.",
+    "detail": "Origin: it began as an honorary celebration of the anniversary of a battle decades ago. In that war, Gurland Hannerbeak, a dragonborn with an injured nose and a hard prosthetic that looked beak-like, climbed atop a demolished tower and hoisted one stone above his head to show \"our stones are still here\". He rallied the troops to a desperate victory. The sport grew from that celebration.\n\nTeams and equipment: seven a side. A leather ball, a short ash stave for each player, and a stone cairn at each end of the field.\n\nPlay: live action, similar to rugby. A team advances the ball by winning contested plays. Winning a play gives position and scores nothing. The ball carrier can be contested by more than one defender, but each defender who engages leaves another opponent open. Offensive players without the ball may block, but must keep both hands on their stave while doing so, which gives them disadvantage. When a play is lost, the two players make a second skill check to see whether the ball is lost.\n\nTypical contests: Athletics against Athletics (power through or tackle); Acrobatics against Perception (sidestep); Deception against Insight (feint); Sleight of Hand against Acrobatics (pass and interception); Athletics or Sleight of Hand against the carrier (hook and steal).\n\nScoring: only touching the ball to the top of the cairn counts. A climb to the top of the cairn with the ball in hand and making the touch is worth 4 points. Defenders contest the climb. A thrown ball that reaches the top is worth 1 point, and only if an offensive player is touching any part of the cairn when it lands.\n\nMatch length: 40 minutes. Teams swap sides and take water at 20 minutes.\n\nDivisions: Mundane (no spells) and Open (spells allowed, limited only by the casters' slots). Mundane sides usually score under 20 points (a guess that may need changing). Open scores vary more.",
+    "date": "Ongoing"
   }
 ]

@@ -125,7 +125,7 @@
         "Elucyne"
       ],
       "active": true,
-      "game_day": 300,
+      "game_day": 301,
       "marching_order": [
         "Kerra",
         "Jaygar",
@@ -136,6 +136,12 @@
         "Rhuna",
         "Revven",
         "Elucyne"
+      ],
+      "watch_assignments": [
+        ["Therynv'l", null],
+        ["Pirra", null],
+        ["Lyria", null],
+        ["Lenn", null]
       ]
     },
     {

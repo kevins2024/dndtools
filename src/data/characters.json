@@ -12087,13 +12087,13 @@
         "_source": "Circle of the Moon"
       },
       {
-        "name": "Polymorph",
-        "level": 4,
+        "name": "Commune with Nature",
+        "level": 5,
         "prepared": true
       },
       {
-        "name": "Commune with Nature",
-        "level": 5,
+        "name": "Water Breathing",
+        "level": 3,
         "prepared": true
       }
     ],
