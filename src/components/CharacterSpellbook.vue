@@ -87,6 +87,12 @@
             — known by {{ crossCharMatches.join(', ') }}</template
           >
         </span>
+        <span
+          v-else-if="spellSearchLower && crossCharMatches.length"
+          class="sb-search-miss"
+        >
+          Also known by {{ crossCharMatches.join(', ') }}
+        </span>
       </transition>
     </div>
 
@@ -136,11 +142,6 @@
           <span class="sb-name" @click="openSpell(spell)" :title="spell.name">{{
             spell.name
           }}</span>
-          <span
-            v-if="isMatch(spell) && sharers(spell).length"
-            class="sb-sharers"
-            >{{ sharers(spell).join(', ') }}</span
-          >
           <span
             v-if="isDomainSpell(spell)"
             class="sb-badge sb-badge--domain"
@@ -279,11 +280,6 @@
               >{{ spell.name }}</span
             >
             <span
-              v-if="isMatch(spell) && sharers(spell).length"
-              class="sb-sharers"
-              >{{ sharers(spell).join(', ') }}</span
-            >
-            <span
               v-if="
                 spellMeta[spell.name] && spellMeta[spell.name].concentration
               "
@@ -356,6 +352,10 @@
           v-for="spell in availableToPrepare"
           :key="spell.name"
           class="sb-spell-entry"
+          :class="{
+            'sb-entry--match': isMatch(spell),
+            'sb-entry--dim': spellSearchLower && !isMatch(spell),
+          }"
         >
           <button
             class="sb-dot"
@@ -616,20 +616,9 @@ export default {
         // draws for the CURRENTLY VIEWED character, just never extended to
         // the cross-character search). Mirrors that same logic per other
         // character instead of just this.character.
-        if (usesFullClassList(char)) {
-          const classList = getClassSpellList(char)
-          if (classList) {
-            const slots = char.spell_slots ?? {}
-            const levels = Object.keys(slots)
-              .map((k) => parseInt(k.replace('level_', '')))
-              .filter((n) => !isNaN(n) && (slots[`level_${n}`]?.max ?? 0) > 0)
-            const charMaxLevel = levels.length ? Math.max(...levels) : 0
-            for (const spell of classList) {
-              if (spell.level > charMaxLevel) continue
-              if (spell.name.toLowerCase().includes(this.spellSearchLower)) {
-                add(spell.name, char.name)
-              }
-            }
+        for (const spell of this.preparableClassListSpells(char)) {
+          if (spell.name.toLowerCase().includes(this.spellSearchLower)) {
+            add(spell.name, char.name)
           }
         }
       }
@@ -640,7 +629,18 @@ export default {
       if (!this.spellSearchLower) return true
       // this.allSpells (already spellbook-resolved), not raw
       // character.spells — see sharersMap's identical reasoning above.
-      return this.allSpells.some((s) =>
+      if (
+        this.allSpells.some((s) =>
+          s.name.toLowerCase().includes(this.spellSearchLower)
+        )
+      )
+        return true
+      // Same rule sharersMap applies to every OTHER character: a
+      // full-class-list caster has any class spell they could prepare, so
+      // the viewed character must count it too. Without this, a spell
+      // showed as "known by Therynv'l" while someone else was selected and
+      // as "Therynv'l doesn't have this spell" once Therynv'l was.
+      return this.preparableClassListSpells(this.character).some((s) =>
         s.name.toLowerCase().includes(this.spellSearchLower)
       )
     },
@@ -685,14 +685,26 @@ export default {
   },
 
   methods: {
+    // Class-list spells a full-class-list caster (Cleric/Druid/Paladin/
+    // Ranger/Artificer) could prepare, up to the highest spell level they
+    // have slots for — whether or not they sit in the spells[] record.
+    preparableClassListSpells(char) {
+      if (!usesFullClassList(char)) return []
+      const classList = getClassSpellList(char)
+      if (!classList) return []
+      const slots = char.spell_slots ?? {}
+      const levels = Object.keys(slots)
+        .map((k) => parseInt(k.replace('level_', '')))
+        .filter((n) => !isNaN(n) && (slots[`level_${n}`]?.max ?? 0) > 0)
+      const charMaxLevel = levels.length ? Math.max(...levels) : 0
+      return classList.filter((spell) => spell.level <= charMaxLevel)
+    },
+
     isMatch(spell) {
       return (
         !!this.spellSearchLower &&
         spell.name.toLowerCase().includes(this.spellSearchLower)
       )
-    },
-    sharers(spell) {
-      return this.sharersMap[spell.name.toLowerCase()] ?? []
     },
 
     slotCurrent(slot) {
@@ -1092,14 +1104,6 @@ export default {
 }
 .sb-entry--dim .sb-name {
   color: var(--color-text-low);
-}
-
-.sb-sharers {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-low);
-  font-style: italic;
-  margin-left: 0.25rem;
-  white-space: nowrap;
 }
 
 .sb-group--filtered {
