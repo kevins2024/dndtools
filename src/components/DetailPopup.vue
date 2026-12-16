@@ -42,6 +42,8 @@
           <span class="dp-field-value">{{ f.value }}</span>
         </div>
       </div>
+      <!-- An optional one-line rule note under the fields (item.note); no caller needs to set it. -->
+      <p v-if="item.note" class="dp-note">{{ item.note }}</p>
       <div v-if="displaySpellList.length" class="dp-spell-list">
         <span
           v-for="cls in displaySpellList"
@@ -439,6 +441,14 @@ export default {
   font-size: var(--font-size-base);
   color: var(--color-text);
   margin-top: 0.1rem;
+}
+
+.dp-note {
+  margin: 0.6rem 0 0;
+  font-size: var(--font-size-sm, 0.85rem);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  font-style: italic;
 }
 
 .dp-desc {

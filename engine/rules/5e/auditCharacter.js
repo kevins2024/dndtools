@@ -32,6 +32,11 @@ const { findSpellRecord } = require('./spellLists')
 const { rulesetOf } = require('./rulesetId')
 const { staleSpeciesFeatureIds } = require('./species')
 const { extraCantrips } = require('./cantripAllowance')
+const { isInscribed } = require('./linkedSpellbook')
+const {
+  missingSpeciesSpells,
+  missingLineageSpells,
+} = require('./lineageSpells')
 const {
   grantedSpellKeys,
   isGrantedSpell,
@@ -104,6 +109,33 @@ function auditCharacter(character, ctx = {}) {
     return issues
   }
 
+  // ── a spellbook (shared or not) holds only inscribed spells (linkedSpellbook.js) ──
+  if (book) {
+    const flagged = (book.spells || []).filter((s) => !isInscribed(s))
+    if (flagged.length)
+      add(
+        'warn',
+        'book-granted-spell',
+        `${flagged
+          .map((s) => s.name)
+          .join(', ')}: marked as granted but written in "${
+          book.name
+        }", which only learned spells belong in (and every other holder would share).`
+      )
+    // Not an error: the character may really have learned the same spell too. It is shown once, as the grant.
+    const overlap = (book.spells || []).filter(
+      (s) => isInscribed(s) && isGrantedSpell(s, grantedKeys)
+    )
+    if (overlap.length)
+      add(
+        'info',
+        'book-granted-overlap',
+        `${overlap.map((s) => s.name).join(', ')}: in "${
+          book.name
+        }" and also granted to this character; the grant is the one listed.`
+      )
+  }
+
   // ── a rewritten species is its 2024 self only ──────────────────────────
   {
     const stale = staleSpeciesFeatureIds(
@@ -121,6 +153,24 @@ function auditCharacter(character, ctx = {}) {
         )}: 2014 species trait(s) kept beside the 2024 ${
           character.genus
         } traits.`
+      )
+  }
+
+  // ── the spells the species gives are on the sheet ──────────────────────
+  // A converted sheet can carry the trait's text without the spell: a cantrip (Fire Bolt, Minor
+  // Illusion), a fixed trait spell (Speak with Animals) or a level 3/5 lineage spell.
+  {
+    const missing = [
+      ...missingSpeciesSpells(character),
+      ...missingLineageSpells(character),
+    ]
+    if (missing.length)
+      add(
+        'warn',
+        'species-spell-missing',
+        `${missing.map((s) => s.name).join(', ')}: given by the ${
+          character.genus
+        } species, not on the sheet.`
       )
   }
 

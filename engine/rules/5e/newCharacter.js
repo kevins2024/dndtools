@@ -54,8 +54,8 @@ const {
   describePackage,
   placeholder,
 } = require('./startingEquipment')
-const { resolveAmount } = require('./amounts')
 const { pickFeatureId } = require('./speciesLineage')
+const { speciesSpellRow, traitSpellExtra } = require('./lineageSpells')
 const SPECIES_CHOICES = require('../../data/5e2024/species-choices.json')
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
@@ -389,15 +389,14 @@ function applySpecies(c, speciesName, picks, ask, warn) {
       return
     }
     if (c.spells.some((s) => same(s.name, name))) return
-    c.spells.push({
-      name,
-      level,
-      prepared: true,
-      ...(level === 0 ? { type: 'cantrip' } : {}),
-      featureGranted: true,
-      _source: `${species.name}${lineage ? `: ${lineage}` : ''}`,
-      ...extra,
-    })
+    c.spells.push(
+      speciesSpellRow(
+        name,
+        level,
+        `${species.name}${lineage ? `: ${lineage}` : ''}`,
+        extra
+      )
+    )
   }
   for (const n of [...(grants.cantrips ?? []), ...(spec.fixedCantrips ?? [])])
     addSpell(n, 0)
@@ -409,23 +408,12 @@ function applySpecies(c, speciesName, picks, ask, warn) {
   for (const f of c.features.filter((x) => x.type === 'speciesTrait')) {
     const g = effectiveGrants(f)
     for (const spellName of g.grants_spells?.fixed ?? []) {
-      const free = g.grants_spells.free_cast?.[spellName]
       // a free cast "a number of times equal to your Proficiency Bonus" keeps its formula on the
-      // spell, so the count follows the level
-      const count = free ? resolveAmount(free.count, c).value : 0
+      // spell, so the count follows the level (lineageSpells.js traitSpellExtra)
       addSpell(
         spellName,
         findSpellRecord(spellName, '2024')?.level ?? 1,
-        free
-          ? {
-              uses_max: count,
-              uses_current: count,
-              recharge: free.recharge,
-              ...(typeof free.count === 'object'
-                ? { uses_formula: free.count }
-                : {}),
-            }
-          : { always: true }
+        traitSpellExtra(g.grants_spells, spellName, c)
       )
       f.spells_granted = [spellName]
       // the ability the trait casts with: its own (Light Bearer: Charisma), or the one picked with

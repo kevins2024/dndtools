@@ -47,15 +47,23 @@
 // Dependencies: only the zero-dependency pairedItems.js — browser code
 // require()s this directly; see src/utils/spellUtils.js.
 const { pairRequirement } = require('./pairedItems')
+const { spellSource } = require('./spellSource')
+const { ownGrantedRows } = require('./linkedSpellbook')
 
 // Classes whose spell list lets them prepare ANY listed spell daily (not
 // just ones they've "learned"). Wizards prepare from their spellbook — a
 // separate concept.
 //
-// NOT Ranger: 2014 Rangers KNOW a fixed list (engine/rules/5e/spellcasting.js,
-// preparedSpells.js) rather than preparing from the whole class list, so
-// their spellbook is just the spells recorded on the character.
-const FULL_CLASS_LIST_CLASSES = ['cleric', 'druid', 'paladin', 'artificer']
+// Ranger is in this set under the 2024 rules: its class table has a "Prepared
+// Spells" column and it chooses again after every Long Rest, like a Cleric
+// (preparedSpells.js). Only the 2014 Ranger KNEW a fixed list.
+const FULL_CLASS_LIST_CLASSES = [
+  'cleric',
+  'druid',
+  'paladin',
+  'ranger',
+  'artificer',
+]
 
 // True if this character's class can prepare from the full class spell list
 // (as opposed to only from spells they've explicitly added to their
@@ -217,7 +225,12 @@ function getBonusSpells(character, subclasses = []) {
         if (Number(atLevel) > (cc.level ?? 0)) continue
         const spellLevel = deriveLevel ? Math.ceil(Number(atLevel) / 4) : null
         for (const name of names) {
-          result.push({ name, level: spellLevel })
+          result.push({
+            name,
+            level: spellLevel,
+            subclass: cc.subclass,
+            fromClass: cc.name,
+          })
         }
       }
     }
@@ -267,6 +280,10 @@ function getCharacterSpells(
   // shape unchanged.
   const spellbook = spellbooks.find((sb) => sb.id === character.spellbook_id)
   if (spellbook) {
+    // The character's own granted spells (a lineage cantrip, a feat's spell) are not in the book and
+    // are listed ahead of it, so a granted spell shadows a book spell of the same name (linkedSpellbook.js).
+    for (const row of ownGrantedRows(character))
+      add({ _source: 'class', ...row })
     const prepared = new Set(character.prepared_spells ?? [])
     for (const s of spellbook.spells ?? []) {
       add({
@@ -294,6 +311,8 @@ function getCharacterSpells(
       level: s.level,
       prepared: true,
       bonusSpell: true,
+      subclass: s.subclass,
+      fromClass: s.fromClass,
       _source: 'Bonus Spells',
     })
   }
@@ -343,7 +362,9 @@ function getCharacterSpells(
     }
   }
 
-  return result
+  // Each spell also says where it comes from, as one named source (spellSource.js): a screen prints
+  // `source.name` and never works the origin out from the flags itself.
+  return result.map((s) => ({ ...s, source: spellSource(s, character) }))
 }
 
 // Quick boolean — used by tab visibility checks without building the full

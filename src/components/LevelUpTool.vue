@@ -1960,6 +1960,7 @@ import {
 } from '@/utils/spellUtils.js'
 import { dnd, ABILITY_DESCRIPTIONS } from '@/utils/dnd_utils.js'
 import { buildSpellPopupData } from '@/utils/detailPopupBuilders.js'
+import { draftSpells, routePatchForBook } from '@/utils/linkedSpellbook.js'
 
 const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 
@@ -3185,12 +3186,8 @@ export default {
         const spellbook = this.spellbooks.find(
           (sb) => sb.id === this.draftCharacter.spellbook_id
         )
-        const prepared = new Set(this.draftCharacter.prepared_spells ?? [])
-        this.draftCharacter.spells = (spellbook?.spells ?? []).map((s) => ({
-          name: s.name,
-          level: s.level,
-          prepared: prepared.has(s.name),
-        }))
+        // the book's learned spells plus the character's own granted ones (linkedSpellbook.js)
+        this.draftCharacter.spells = draftSpells(this.draftCharacter, spellbook)
       }
     },
 
@@ -4158,26 +4155,20 @@ export default {
       // the same id. Strip spells from the patch actually applied to the
       // character so `character.spells` never gets re-created.
       if (this.selectedCharacter?.spellbook_id && patch.spells) {
-        const spellbookId = this.selectedCharacter.spellbook_id
-        const spellbook = this.spellbooks.find((sb) => sb.id === spellbookId)
+        const spellbook = this.spellbooks.find(
+          (sb) => sb.id === this.selectedCharacter.spellbook_id
+        )
         if (spellbook) {
-          const known = new Set((spellbook.spells ?? []).map((s) => s.name))
-          const newSpells = patch.spells.filter((s) => !known.has(s.name))
-          if (newSpells.length) {
+          // Learned spells go into the shared book; spells the character is GIVEN (a lineage spell, a
+          // feat's spell) stay on the character with their own free casts (linkedSpellbook.js).
+          const routed = routePatchForBook(patch, spellbook)
+          if (routed.added.length)
             this.$store.commit('UPDATE_TABLE_ITEM', {
               table: 'spellbooks',
-              updatedItem: {
-                ...spellbook,
-                spells: [
-                  ...spellbook.spells,
-                  ...newSpells.map((s) => ({ name: s.name, level: s.level })),
-                ],
-              },
+              updatedItem: routed.book,
             })
-          }
+          patch = routed.patch
         }
-        const { spells, ...rest } = patch
-        patch = rest
       }
       // Bake in a chosen subclass if one was picked on the draft — patch.classes
       // already reflects it since diffLevelUp built it from draftCharacter.

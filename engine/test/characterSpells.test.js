@@ -47,13 +47,20 @@ test('normalizeItemSpellGrant: object keeps its own cost/uses/choice group', () 
   })
 })
 
-test('usesFullClassList: a Ranger knows spells, so does not get the whole class list (bug 2.6)', () => {
-  assert.equal(usesFullClassList({ classes: [{ name: 'Ranger' }] }), false)
+test('usesFullClassList: a 2024 Ranger prepares from the whole class list, also as a multiclass', () => {
+  assert.equal(usesFullClassList({ classes: [{ name: 'Ranger' }] }), true)
+  assert.equal(
+    usesFullClassList({
+      classes: [{ name: 'Ranger' }, { name: 'Rogue' }, { name: 'Fighter' }],
+    }),
+    true
+  )
 })
 
-test('usesFullClassList: Cleric/Druid/Paladin/Artificer yes; Wizard/Bard no', () => {
+test('usesFullClassList: Cleric/Druid/Paladin/Ranger/Artificer yes; Wizard/Bard no', () => {
   const has = (n) => usesFullClassList({ classes: [{ name: n }] })
   assert.ok(has('Cleric'))
+  assert.ok(has('Ranger'))
   assert.ok(has('Druid'))
   assert.ok(has('Paladin'))
   assert.ok(has('Artificer'))

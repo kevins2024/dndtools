@@ -1083,6 +1083,7 @@ import PendingCharacterSaveBar from './PendingCharacterSaveBar.vue'
 import DetailPopup from './DetailPopup.vue'
 import pendingCharacterSaves from '@/mixins/pendingCharacterSaves'
 import { lookupFeature, lookupSpell } from '@/utils/lookupService.js'
+import { isInscribed, routeSpells } from '@/utils/linkedSpellbook.js'
 import { buildSpellPopupData } from '@/utils/detailPopupBuilders.js'
 import {
   resolveGearEntry,
@@ -2758,7 +2759,9 @@ export default {
         // spells are NOT (they're not auto-prepared), so the starting prepared
         // list is the cantrips plus the spells the player chose to prepare.
         const prepared = new Set([
-          ...character.spells.filter((s) => s.prepared).map((s) => s.name),
+          ...character.spells
+            .filter((s) => s.prepared && isInscribed(s))
+            .map((s) => s.name),
           ...this.preparedDraftPicks,
         ])
         const spellbookId = `sb_${Date.now()}`
@@ -2768,15 +2771,16 @@ export default {
             id: spellbookId,
             name: `${character.name}'s Spellbook`,
             notes: '',
-            spells: character.spells.map((s) => ({
-              name: s.name,
-              level: s.level,
-            })),
+            // only the spells it learned are inscribed; a lineage cantrip, a feat's spell and
+            // the like are given, not written in the book (linkedSpellbook.js)
+            spells: routeSpells(character.spells).inscribed,
           },
         })
         const { spells, ...rest } = character
         character = {
           ...rest,
+          // what the character is given stays on the sheet, with its own source and free casts
+          spells: routeSpells(spells).granted,
           spellbook_id: spellbookId,
           prepared_spells: [...prepared],
         }

@@ -172,6 +172,7 @@ import LevelUpChoices from './LevelUpChoices.vue'
 import DetailPopup from './DetailPopup.vue'
 import pendingCharacterSaves from '@/mixins/pendingCharacterSaves'
 import { buildSpellPopupData } from '@/utils/detailPopupBuilders.js'
+import { draftSpells, routePatchForBook } from '@/utils/linkedSpellbook.js'
 
 export default {
   name: 'LevelUp',
@@ -305,18 +306,13 @@ export default {
           subclass: null,
           level: 0,
         })
-      // A Wizard's known spells live on the shared spellbook, not on the character; the engine
-      // needs them to avoid offering spells already known, so show them on the draft only.
+      // A character on a shared spellbook keeps its learned spells in the book (linkedSpellbook.js); the
+      // preview needs them, and the character's own granted spells, so show both on the draft only.
       if (draft.spellbook_id) {
         const book = (this.$store.state.spellbooks ?? []).find(
           (b) => b.id === draft.spellbook_id
         )
-        const prepared = new Set(draft.prepared_spells ?? [])
-        draft.spells = (book?.spells ?? []).map((s) => ({
-          name: s.name,
-          level: s.level,
-          prepared: prepared.has(s.name),
-        }))
+        draft.spells = draftSpells(draft, book)
       }
       this.draft = draft
     },
@@ -366,44 +362,22 @@ export default {
     confirm() {
       if (!this.preview?.complete) return
       let patch = this.preview.patch
-      let granted = []
-      // A Wizard with a shared spellbook: new spells go onto the spellbook, not the character.
+      // A character on a shared spellbook: the spells it learned go into the book (shared by everyone on
+      // it); spells it is given (a lineage spell, a feat's spell) stay on the character with their own
+      // free-cast counters. See linkedSpellbook.js.
       if (this.selectedCharacter?.spellbook_id && patch.spells) {
         const book = (this.$store.state.spellbooks ?? []).find(
           (b) => b.id === this.selectedCharacter.spellbook_id
         )
         if (book) {
-          const known = new Set((book.spells ?? []).map((s) => s.name))
-          // A granted spell (a lineage spell, a feat's spell) stays on the character with its own
-          // free-cast counter; only the Wizard's own picks go in the book.
-          const own = this.selectedCharacter.spells ?? []
-          granted = patch.spells.filter(
-            (s) =>
-              s.featureGranted &&
-              !own.some((o) => o.name === s.name && o._source === s._source)
-          )
-          const added = patch.spells.filter(
-            (s) => !known.has(s.name) && !s.featureGranted
-          )
-          if (added.length)
+          const routed = routePatchForBook(patch, book)
+          if (routed.added.length)
             this.$store.commit('UPDATE_TABLE_ITEM', {
               table: 'spellbooks',
-              updatedItem: {
-                ...book,
-                spells: [
-                  ...book.spells,
-                  ...added.map((s) => ({ name: s.name, level: s.level })),
-                ],
-              },
+              updatedItem: routed.book,
             })
+          patch = routed.patch
         }
-        const { spells, ...rest } = patch
-        patch = granted.length
-          ? {
-              ...rest,
-              spells: [...(this.selectedCharacter.spells ?? []), ...granted],
-            }
-          : rest
       }
       this.$store.commit('APPLY_LEVEL_UP', {
         characterName: this.selectedCharacterName,

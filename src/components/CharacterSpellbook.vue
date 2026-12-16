@@ -139,25 +139,28 @@
             :title="prepTitle(spell)"
             @click.stop="togglePrepared(spell)"
           ></button>
-          <span class="sb-name" @click="openSpell(spell)" :title="spell.name">{{
-            spell.name
-          }}</span>
+          <span
+            class="sb-name"
+            @click="openSpell(spell)"
+            :title="nameTitle(spell)"
+            >{{ spell.name }}</span
+          >
           <span
             v-if="isDomainSpell(spell)"
             class="sb-badge sb-badge--domain"
-            title="Domain — always prepared"
+            :title="subclassTitle(spell, 'Domain — always prepared')"
             >D</span
           >
           <span
             v-else-if="isOathSpell(spell)"
             class="sb-badge sb-badge--oath"
-            title="Oath — always prepared"
+            :title="subclassTitle(spell, 'Oath — always prepared')"
             >O</span
           >
           <span
             v-else-if="spell.bonusSpell"
             class="sb-badge sb-badge--bonus"
-            title="Subclass bonus spell"
+            :title="subclassTitle(spell, 'Subclass bonus spell')"
             >B</span
           >
           <span
@@ -169,13 +172,13 @@
           <span
             v-else-if="spell.featureGranted"
             class="sb-badge sb-badge--feat"
-            :title="spell._source"
+            :title="sourceTitle(spell)"
             >F</span
           >
           <span
             v-else-if="spell.itemGranted"
             class="sb-badge sb-badge--item"
-            :title="spell._source"
+            :title="sourceTitle(spell)"
             >I</span
           >
           <!-- Item spell that only works near the item's pair — marked per
@@ -725,11 +728,30 @@ export default {
     // and unprepared spells look the same on some characters, all one
     // color on others" (see TODO.md's spellbook color-coding entry):
     // it's a data-tagging inconsistency, not a rendering bug.
-    isDomainSpell(spell) {
-      return !!spell.domain || spell.type === 'domain'
-    },
+    // The engine's spell.source says which class's subclass gave the spell (spellSource.js), so a Cleric's
+    // domain spell and a Paladin's oath spell are told apart on a multiclass character too; the older
+    // flags and `type` stay as the fallback for a row with no source.
     isOathSpell(spell) {
-      return spell.type === 'oath'
+      return spell.type === 'oath' || spell.source?.theme === 'Oath'
+    },
+    isDomainSpell(spell) {
+      return (
+        !this.isOathSpell(spell) &&
+        (!!spell.domain ||
+          spell.type === 'domain' ||
+          spell.source?.theme === 'Domain')
+      )
+    },
+
+    // The tooltip on a subclass spell's badge: its subclass, the class that gave it and what that class
+    // calls it ("Tempest Domain · Cleric domain spell — always prepared").
+    subclassTitle(spell, fallback) {
+      const s = spell.source
+      return s?.kind === 'subclass' && s.class
+        ? `${s.name} · ${
+            s.class
+          } ${s.theme.toLowerCase()} spell — always prepared`
+        : fallback
     },
     isAlwaysReady(spell) {
       return (
@@ -756,15 +778,39 @@ export default {
       return 'prepared' in spell
     },
 
+    // Where the spell comes from, named by the engine (spell.source, spellSource.js).
+    sourceName(spell) {
+      return spell.source?.name ?? spell._source
+    },
+
+    sourceTitle(spell) {
+      return `From ${this.sourceName(spell)}`
+    },
+
+    // The name's tooltip: always-ready spells add where they come from.
+    nameTitle(spell) {
+      return !this.canToggle(spell) && spell.source
+        ? `${spell.name} — from ${spell.source.name}`
+        : spell.name
+    },
+
     prepTitle(spell) {
       if (spell.level === 0) return 'Cantrips are always available'
-      if (this.isDomainSpell(spell)) return 'Domain spell — always prepared'
-      if (this.isOathSpell(spell)) return 'Oath spell — always prepared'
-      if (spell.bonusSpell) return 'Subclass bonus spell — always prepared'
+      if (this.isDomainSpell(spell))
+        return this.subclassTitle(spell, 'Domain spell — always prepared')
+      if (this.isOathSpell(spell))
+        return this.subclassTitle(spell, 'Oath spell — always prepared')
+      if (spell.bonusSpell)
+        return this.subclassTitle(
+          spell,
+          'Subclass bonus spell — always prepared'
+        )
       if (spell.itemGranted)
-        return `Granted by ${spell._source} — always available while attuned`
+        return `Granted by ${this.sourceName(
+          spell
+        )} — always available while attuned`
       if (spell.featureGranted || spell.homebrew)
-        return `Granted by ${spell._source} — always available`
+        return `Granted by ${this.sourceName(spell)} — always available`
       if (!this.preparationInfo) return 'Known spell — always available'
       return spell.prepared
         ? 'Prepared — click to unprepare'
@@ -900,6 +946,8 @@ export default {
     async openSpell(spell) {
       const data = await lookupSpell(spell.name)
       const fields = []
+      if (spell.source?.name)
+        fields.push({ label: 'Source', value: spell.source.name })
       if (data?.casting_time)
         fields.push({ label: 'Cast', value: data.casting_time })
       if (data?.range) fields.push({ label: 'Range', value: data.range })
@@ -924,6 +972,7 @@ export default {
         subtitle: school ? `${levelStr} · ${school}` : levelStr,
         description: data?.description ?? null,
         fields,
+        note: spell.source?.note ?? null,
         itemType: 'spell',
         editable: {
           name: spell.name,

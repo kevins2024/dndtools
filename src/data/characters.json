@@ -4770,13 +4770,13 @@
       "Counterspell",
       "Magic Circle",
       "Slow",
-      "Undead Ward",
       "Banishment",
       "Otiluke's Resilient Sphere",
       "Phantasmal Killer",
       "Wall of Force",
       "Negative Energy Flood",
-      "Telekinesis"
+      "Telekinesis",
+      "Protection from Energy"
     ],
     "spells": [
       {
@@ -8149,12 +8149,6 @@
         "type": "prepared"
       },
       {
-        "name": "Silence",
-        "level": 2,
-        "prepared": true,
-        "type": "prepared"
-      },
-      {
         "name": "Mass Healing Word",
         "level": 3,
         "prepared": true,
@@ -8214,6 +8208,21 @@
         "level": 0,
         "prepared": true,
         "type": "cantrip"
+      },
+      {
+        "name": "Protection from Energy",
+        "level": 3,
+        "prepared": true
+      },
+      {
+        "name": "Augury",
+        "level": 2,
+        "prepared": true
+      },
+      {
+        "name": "Legend Lore",
+        "level": 5,
+        "prepared": true
       }
     ],
     "spell_slots": {
@@ -8882,12 +8891,6 @@
         "_source": "Gloom Stalker Magic (5th level)"
       },
       {
-        "name": "Longstrider",
-        "level": 1,
-        "prepared": true,
-        "type": "ranger"
-      },
-      {
         "name": "Pass without Trace",
         "level": 2,
         "prepared": true,
@@ -8909,6 +8912,24 @@
         "name": "Spike Growth",
         "level": 2,
         "prepared": true
+      },
+      {
+        "name": "Alarm",
+        "level": 1,
+        "prepared": true
+      },
+      {
+        "name": "Zephyr Strike",
+        "level": 1,
+        "prepared": true
+      },
+      {
+        "name": "Fire Bolt",
+        "level": 0,
+        "prepared": true,
+        "type": "cantrip",
+        "featureGranted": true,
+        "_source": "Tiefling: Infernal"
       }
     ],
     "spell_slots": {
@@ -13261,6 +13282,14 @@
         "uses_max": 1,
         "uses_current": 1,
         "recharge": "long_rest"
+      },
+      {
+        "name": "Mending",
+        "level": 0,
+        "prepared": true,
+        "type": "cantrip",
+        "featureGranted": true,
+        "_source": "Gnome: Rock Gnome"
       }
     ],
     "active_effects": [],
@@ -17266,7 +17295,29 @@
         "level_gained": 1
       }
     ],
-    "spells": [],
+    "spells": [
+      {
+        "name": "Minor Illusion",
+        "level": 0,
+        "prepared": true,
+        "type": "cantrip",
+        "featureGranted": true,
+        "_source": "Gnome: Forest Gnome"
+      },
+      {
+        "name": "Speak with Animals",
+        "level": 1,
+        "prepared": true,
+        "featureGranted": true,
+        "_source": "Gnome: Forest Gnome",
+        "uses_max": 2,
+        "uses_current": 2,
+        "recharge": "long_rest",
+        "uses_formula": {
+          "type": "proficiency_bonus"
+        }
+      }
+    ],
     "active_effects": [],
     "conditions": [],
     "exhaustion_level": 0,
